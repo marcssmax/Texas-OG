@@ -3,7 +3,7 @@
   "name": "Texas-OG",
   "short_name": "Texas-OG",
   "description": "Texas-OG customer support messaging",
-  "start_url": "/customer",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#090e19",
