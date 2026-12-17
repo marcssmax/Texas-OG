@@ -12,20 +12,21 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = {
-      title: "Gamebook",
+     data = {
+      title: "Texas-OG",
       body: event.data ? event.data.text() : "You have a new message.",
     };
+  
   }
 
   const type = data.type || "message";
-  const title = data.title || "Gamebook";
-  const tag = data.tag || "gamebook-message";
+  const title = data.title || "Texas-OG";
+  const tag = data.tag || "texas-og-message";
 
   const options = {
     body: data.body || "You have a new message.",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+       icon: "/texas-icon-192.png",
+    badge: "/texas-icon-192.png",
     tag,
     renotify: true,
     silent: false,
