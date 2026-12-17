@@ -1,3 +1,4 @@
+
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
@@ -12,22 +13,14 @@ export async function POST(request: Request) {
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
 
-    // Validate username
-    if (!/^[a-z0-9]{5,}$/.test(username)) {
+    if (!/^[a-z0-9]{5,}$/.test(username) ||
+        (username.match(/[0-9]/g) ?? []).length < 2) {
       return NextResponse.json(
-        { error: "Username must contain at least 5 letters or numbers." },
+        { error: "Username must contain at least 5 characters and 2 numbers." },
         { status: 400 }
       );
     }
 
-    if ((username.match(/[0-9]/g) ?? []).length < 2) {
-      return NextResponse.json(
-        { error: "Username must contain at least 2 numbers." },
-        { status: 400 }
-      );
-    }
-
-    // Validate email
     if (!EMAIL_REGEX.test(email) || email.length > 254) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
@@ -35,17 +28,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate password
-    if (password.length < 6) {
+    if (password.length < 6 ||
+        (password.match(/[0-9]/g) ?? []).length < 2) {
       return NextResponse.json(
-        { error: "Password must contain at least 6 characters." },
-        { status: 400 }
-      );
-    }
-
-    if ((password.match(/[0-9]/g) ?? []).length < 2) {
-      return NextResponse.json(
-        { error: "Password must contain at least 2 numbers." },
+        { error: "Password must contain at least 6 characters and 2 numbers." },
         { status: 400 }
       );
     }
@@ -65,7 +51,7 @@ export async function POST(request: Request) {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // Is this username already used by a verified account?
+    // Check username availability.
     const { data: taken, error: takenError } = await admin.rpc(
       "prepare_signup",
       { p_username: username, p_email: email }
@@ -88,6 +74,7 @@ export async function POST(request: Request) {
 
     const supabase = await createClient();
 
+    // Pass the chosen username into Supabase Auth metadata.
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -110,7 +97,7 @@ export async function POST(request: Request) {
 
       if (msg.includes("rate limit") || msg.includes("too many")) {
         return NextResponse.json(
-          { error: "Too many attempts. Please wait a while and try again." },
+          { error: "Too many attempts. Please wait and try again." },
           { status: 429 }
         );
       }
@@ -122,38 +109,91 @@ export async function POST(request: Request) {
         );
       }
 
-      if (msg.includes("invalid") && msg.includes("email")) {
-        return NextResponse.json(
-          { error: "Please enter a valid email address." },
-          { status: 400 }
-        );
-      }
-
       return NextResponse.json(
         { error: "Registration failed. Please check your details and try again." },
         { status: 400 }
       );
     }
 
-    // When the email already belongs to a verified account, Supabase returns a
-    // user with no identities instead of an error.
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    if (!data.user) {
+      return NextResponse.json(
+        { error: "Could not create your account. Please try again." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
       return NextResponse.json(
         { error: "This email is already registered. Please log in instead." },
         { status: 400 }
       );
     }
 
-    // A session means "Confirm email" is turned OFF in Supabase, so no code
-    // was sent. Let the person in, but warn the site owner in the log.
-    if (data.session) {
-      console.warn(
-        "SIGNUP: 'Confirm email' is OFF in Supabase, so no verification code was sent."
+    // Explicitly persist the selected username in the profile.
+    const { data: existingProfile, error: lookupError } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (lookupError) {
+      console.error("SIGNUP profile lookup failed:", lookupError);
+      return NextResponse.json(
+        { error: "Account created, but profile setup failed. Please contact support." },
+        { status: 500 }
       );
-      return NextResponse.json({ success: true, needsVerification: false });
     }
 
-    return NextResponse.json({ success: true, needsVerification: true });
+    if (existingProfile) {
+      const { error: updateError } = await admin
+        .from("profiles")
+        .update({
+          username,
+          display_name: username,
+        })
+        .eq("id", data.user.id);
+
+      if (updateError) {
+        console.error("SIGNUP profile update failed:", updateError);
+        return NextResponse.json(
+          { error: "Account created, but username setup failed. Please contact support." },
+          { status: 500 }
+        );
+      }
+    } else {
+      const { error: insertError } = await admin
+        .from("profiles")
+        .insert({
+          id: data.user.id,
+          username,
+          display_name: username,
+          role: "customer",
+          is_main_admin: false,
+        });
+
+      if (insertError) {
+        console.error("SIGNUP profile creation failed:", insertError);
+        return NextResponse.json(
+          { error: "Account created, but profile setup failed. Please contact support." },
+          { status: 500 }
+        );
+      }
+    }
+
+    if (data.session) {
+      return NextResponse.json({
+        success: true,
+        needsVerification: false,
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      needsVerification: true,
+    });
   } catch (err) {
     console.error("SIGNUP UNEXPECTED ERROR:", err);
     return NextResponse.json(

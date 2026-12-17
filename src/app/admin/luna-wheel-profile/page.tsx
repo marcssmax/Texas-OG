@@ -11,7 +11,7 @@ export default function LunaWheelProfilePage() {
     <Suspense
       fallback={
         <main className="min-h-screen bg-slate-950 p-6 text-white">
-          Loading Luna Wheel profile...
+          Loading Texas OG profile...
         </main>
       }
     >
@@ -52,11 +52,11 @@ async function LunaWheelProfileContent() {
         </a>
 
         <h1 className="mt-6 text-3xl font-bold">
-          Luna Wheel Profile Management
+          Texas OG Profile Management
         </h1>
 
         <p className="mt-2 text-slate-400">
-          Main Admin only. Manage the Luna Wheel customer-facing profile.
+          Main Admin only. Manage the Texas OG customer-facing profile.
         </p>
 
         <ProfileEditor />

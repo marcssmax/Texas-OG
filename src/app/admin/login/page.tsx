@@ -48,7 +48,7 @@ export default function AdminLogin() {
       <div className="w-full max-w-md rounded-2xl border border-yellow-400/20 bg-[#141824] p-8 shadow-2xl shadow-yellow-950/20">
         <div className="mb-8 text-center">
           <h1 className="text-4xl font-bold tracking-wide text-yellow-400">
-            GAMEBOOK
+            Texas-OG
           </h1>
           <p className="mt-2 text-sm text-yellow-200/80">
             Administration Portal
@@ -121,7 +121,7 @@ export default function AdminLogin() {
             href="/"
             className="text-sm text-gray-400 transition hover:text-white"
           >
-            Return to Gamebook
+            Return to Texas OG
           </Link>
         </div>
       </div>

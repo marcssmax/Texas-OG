@@ -229,7 +229,7 @@ const [templateSaving, setTemplateSaving] = useState(false);
 
         <header className="mt-6">
           <p className="text-xs font-bold tracking-[0.2em] text-yellow-400">
-            GAMEBOOK ADMINISTRATION
+            TEXAS OG ADMINISTRATION
           </p>
 
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">

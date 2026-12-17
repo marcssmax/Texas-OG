@@ -200,8 +200,9 @@ export default function AgentInbox({
   const [showCustomerProfile, setShowCustomerProfile] = useState(false);
   const [deletingConversation, setDeletingConversation] = useState(false);
   const [deleteConversationError, setDeleteConversationError] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [lunaProfilePicture, setLunaProfilePicture] = useState("");
-  const [lunaDisplayName, setLunaDisplayName] = useState("Luna Wheel");
+  const [lunaDisplayName, setLunaDisplayName] = useState("Texas-OG");
 
   useEffect(() => {
     let active = true;
@@ -216,11 +217,11 @@ export default function AgentInbox({
       if (!active) return;
 
       if (error) {
-        console.error("Unable to load Luna Wheel profile:", error);
+        console.error("Unable to load Texas-OG profile:", error);
         return;
       }
 
-      setLunaDisplayName(data?.display_name || "Luna Wheel");
+      setLunaDisplayName(data?.display_name || "Texas-OG");
       setLunaProfilePicture(data?.profile_picture_url || "");
     }
 
@@ -756,7 +757,7 @@ export default function AgentInbox({
       const optimisticMessage: Message = {
         id: optimisticId,
         conversation_id: conversationId,
-        sender_id: agentId,
+        sender_id: (await supabase.auth.getUser()).data.user?.id ?? agentId,
         body,
         created_at: new Date().toISOString(),
         read_at: null,
@@ -1140,15 +1141,9 @@ export default function AgentInbox({
       return;
     }
 
-    const confirmation = window.prompt(
-      `PERMANENTLY DELETE this conversation with ${getCustomerLabel(selectedConversation.customer_id)}?\n\nThis cannot be undone.\n\nType DELETE to confirm:`
-    );
-
-    if (confirmation !== "DELETE") {
-      return;
-    }
-
     const conversationId = selectedConversation.id;
+
+    setShowDeleteConfirm(false);
 
     setDeletingConversation(true);
     setDeleteConversationError("");
@@ -1256,11 +1251,11 @@ export default function AgentInbox({
       <PresenceTracker userId={agentId} />
       <header className={`${selectedId && !mobileInbox && !mobileDashboard ? "hidden md:flex" : "flex"} shrink-0 flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#242526] px-5 py-5 md:px-8`}>
         <div>
-          <h1 className="text-2xl font-bold text-yellow-400">GAMEBOOK</h1>
+          <h1 className="text-2xl font-bold text-yellow-400">TEXAS OG</h1>
           <p className="mt-1 text-xs text-purple-300">
             {isAdminView
-              ? "GAMEBOOK ADMINISTRATION"
-              : "LUNA WHEEL SUPPORT WORKSPACE"}
+              ? "Texas ADMINISTRATION"
+              : "TEXAS OG SUPPORT WORKSPACE"}
           </p>
         </div>
 
@@ -1342,7 +1337,7 @@ export default function AgentInbox({
                   className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#242526] p-4"
                 >
                   <span className="text-xl">🎡</span>
-                  Luna Wheel Profile
+                  Texas OG Profile
                   <span className="ml-auto text-purple-300">→</span>
                 </a>
 
@@ -1399,7 +1394,7 @@ export default function AgentInbox({
           )}
 
           <div className="rounded-xl border border-white/10 bg-[#242526] p-4">
-            <p className="font-semibold">Gamebook Support</p>
+            <p className="font-semibold">TEXAS OG Support</p>
             <p className="mt-2 text-xs leading-5 text-gray-400">
               Manage customer support content according to your assigned permissions.
             </p>
@@ -1523,7 +1518,7 @@ export default function AgentInbox({
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <div className="text-5xl">🎮</div>
               <h2 className="mt-5 text-2xl font-bold">
-                Welcome to Gamebook Support
+                Welcome to TEXAS OG Support
               </h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-gray-400">
                 Select a customer conversation from the shared inbox to view
@@ -1755,7 +1750,7 @@ export default function AgentInbox({
 
                       <button
                         type="button"
-                        onClick={permanentlyDeleteConversation}
+                        onClick={() => setShowDeleteConfirm(true)}
                         disabled={deletingConversation}
                         className="w-full rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-300 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                       >
@@ -1791,7 +1786,7 @@ export default function AgentInbox({
                 className="relative min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain bg-[#18191A] p-3"
                 style={{
                   backgroundImage:
-                    "linear-gradient(rgba(24,25,26,0.78), rgba(24,25,26,0.78)), url('/luna-wheel-chat-bg.png')",
+                    "linear-gradient(rgba(24,25,26,0.78), rgba(24,25,26,0.78)), url('/Texas-OG-chat-bg.png')",
                   backgroundPosition: "center",
                   backgroundSize: "cover",
                   backgroundRepeat: "no-repeat",
@@ -1813,11 +1808,13 @@ export default function AgentInbox({
                     );
                   }
 
-                  // In a shared inbox, the customer is the conversation owner.
-                  // Any other sender is a support-team reply. This keeps message
-                  // alignment correct for every agent viewing the same thread.
-                  const isCustomerMessage = item.sender_id === selectedConversation.customer_id;
-                  const isMine = !isCustomerMessage;
+                  // Message ownership is relative to the currently signed-in agent.
+                  // Only messages authored by this agent appear on the outgoing/right side.
+                  // Customer messages and messages from another agent appear incoming/left.
+                 const isCustomerMessage =
+  item.sender_id === selectedConversation.customer_id;
+
+const isMine = !isCustomerMessage;
                   const hasMedia = attachments.some(
                     (attachment) => attachment.message_id === item.id
                   );
@@ -1962,7 +1959,7 @@ export default function AgentInbox({
                               <p className="text-[10px] font-semibold text-yellow-200">
                                 {repliedMessage.sender_id === selectedConversation.customer_id
                                   ? getCustomerLabel(selectedConversation.customer_id)
-                                  : "Luna Wheel · Support team"}
+                                  : "Texas-OG · Support team"}
                               </p>
                               <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-xs text-white/75">
                                 {repliedMessage.body}
@@ -2122,7 +2119,7 @@ export default function AgentInbox({
                       <p className="text-xs font-semibold text-yellow-200">
                         Replying to {replyToMessage.sender_id === selectedConversation.customer_id
                           ? getCustomerLabel(selectedConversation.customer_id)
-                          : "Luna Wheel · Support team"}
+                          : "Texas-OG · Support team"}
                       </p>
                       <p className="mt-1 truncate text-xs text-gray-300">
                         {replyToMessage.body}
@@ -2346,6 +2343,47 @@ export default function AgentInbox({
           >
             ×
           </button>
+        </div>
+      )}
+
+      {showDeleteConfirm && selectedConversation && (
+        <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 p-5 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-conversation-title"
+            className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#18191A] p-6 shadow-2xl"
+          >
+            <h2
+              id="delete-conversation-title"
+              className="text-lg font-bold text-white"
+            >
+              PERMANENTLY DELETE this conversation with{" "}
+              {getCustomerLabel(selectedConversation.customer_id)}?
+            </h2>
+
+            <p className="mt-3 text-sm text-slate-400">
+              This cannot be undone.
+            </p>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                className="flex-1 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={() => void permanentlyDeleteConversation()}
+                disabled={deletingConversation}
+                className="flex-1 rounded-xl border border-red-400/40 bg-red-500/20 px-4 py-3 text-sm font-semibold text-red-200 hover:bg-red-500/30 disabled:opacity-50"
+              >
+                {deletingConversation ? "Deleting..." : "Yes"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

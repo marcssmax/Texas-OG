@@ -1,138 +1,152 @@
 
 "use client";
-import { useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useState } from "react";
 import Link from "next/link";
 
 export default function CustomerLogin() {
-        useEffect(() => {
-  const supabase = createClient();
+  useEffect(() => {
+    const supabase = createClient();
 
-  supabase.auth.getUser().then(({ data: { user } }) => {
-    if (user) {
-      window.location.replace("/customer");
-    }
-  });
-}, []);
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        window.location.replace("/customer");
+      }
+    });
+  }, []);
+
   const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-      const [showPassword, setShowPassword] = useState(false);
-        const [loading, setLoading] = useState(false);
-          const [message, setMessage] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-            async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
-                e.preventDefault();
-                    setMessage("");
-                        setLoading(true);
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
-                            try {
-                                  const response = await fetch("/api/auth/login", {
-                                          method: "POST",
-                                                  headers: { "Content-Type": "application/json" },
-                                                          body: JSON.stringify({ username, password }),
-                                                                });
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
 
-                                                                      const result = await response.json();
+      const result = await response.json();
 
-                                                                            if (!response.ok) {
-                                                                                    setMessage(result.error || "Login failed.");
-                                                                                            return;
-                                                                                                  }
+      if (!response.ok) {
+        setMessage(result.error || "Login failed.");
+        return;
+      }
 
-                                                                                                        window.location.replace("/customer");
-                                                                                                            } catch {
-                                                                                                                  setMessage("Unable to connect. Please try again.");
-                                                                                                                      } finally {
-                                                                                                                            setLoading(false);
-                                                                                                                                }
-                                                                                                                                  }
+      window.location.replace("/customer");
+    } catch {
+      setMessage("Unable to connect. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
-                                                                                                                                    return (
-                                                                                                                                        <main className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-10 text-white">
-                                                                                                                                              <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8 shadow-xl">
+  return (
+<main className="min-h-screen bg-[#090d18] flex items-center justify-center px-4 py-10 text-white">
+      {/* Black Login Card */}
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-black p-8 shadow-2xl">
 
-                                                                                                                                                      <div className="mb-8 text-center">
-                                                                                                                                                                <h1 className="text-4xl font-bold tracking-wide text-yellow-400">
-LUNA WHEEL
-</h1>
-<p className="mt-2 text-sm font-normal tracking-wide text-yellow-200/80">
-Stay Connected. Just a Message Away.
-</p>
-                                                                                                                                                                                                <p className="mt-2 text-slate-400">
-                                                                                                                                                                                                            Welcome back! Log in to your account.
-                                                                                                                                                                                                                      </p>
-                                                                                                                                                                                                                              </div>
+        {/* Header */}
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl font-bold tracking-wide text-[#B7E49A]">
+            TEXAS-OG
+          </h1>
 
-                                                                                                                                                                                                                                      <form onSubmit={handleLogin} className="space-y-5">
+          <p className="mt-2 text-sm font-normal tracking-wide text-[#B7E49A]">
+            Stay Connected. Just a Message Away.
+          </p>
 
-                                                                                                                                                                                                                                                <div>
-                                                                                                                                                                                                                                                            <label className="mb-2 block text-sm font-medium">
-                                                                                                                                                                                                                                                                          Username
-                                                                                                                                                                                                                                                                                      </label>
-                                                                                                                                                                                                                                                                                                  <input
-                                                                                                                                                                                                                                                                                                                type="text"
-                                                                                                                                                                                                                                                                                                                              value={username}
-                                                                                                                                                                                                                                                                                                                                            onChange={(e) => setUsername(e.target.value)}
-                                                                                                                                                                                                                                                                                                                                                          placeholder="Enter your username"
-                                                                                                                                                                                                                                                                                                                                                                        autoComplete="username"
-                                                                                                                                                                                                                                                                                                                                                                                      required
-                                                                                                                                                                                                                                                                                                                                                                                                    className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
-                                                                                                                                                                                                                                                                                                                                                                                                                />
-                                                                                                                                                                                                                                                                                                                                                                                                                          </div>
+          <p className="mt-2 text-[#DCE8D0]">
+            Welcome back! Log in to your account.
+          </p>
+        </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                    <div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                <label className="mb-2 block text-sm font-medium">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                              Password
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </label>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    type={showPassword ? "text" : "password"}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  value={password}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onChange={(e) => setPassword(e.target.value)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              placeholder="Enter your password"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            autoComplete="current-password"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          required
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 outline-none focus:border-blue-500"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </div>
+        {/* Login Form */}
+        <form onSubmit={handleLogin} className="space-y-5">
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <label className="flex items-center gap-2 text-sm text-slate-300">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <input
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  type="checkbox"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                checked={showPassword}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              onChange={(e) => setShowPassword(e.target.checked)}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          />
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      Show password
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </label>
+          {/* Username */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-white">
+              Username
+            </label>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          <button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      type="submit"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  disabled={loading}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              className="w-full rounded-lg bg-blue-600 py-3 font-semibold hover:bg-blue-500 disabled:opacity-50"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {loading ? "Logging in..." : "Log In"}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </button>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Enter your username"
+              autoComplete="username"
+              required
+              className="w-full rounded-lg border border-[#687454] bg-[#090D08] px-4 py-3 text-white outline-none placeholder:text-gray-400 focus:border-[#B7E49A] focus:ring-1 focus:ring-[#B7E49A]"
+            />
+          </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </form>
+          {/* Password */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-white">
+              Password
+            </label>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              {message && (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <p className="mt-5 text-center text-sm text-red-400">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    {message}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </p>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      )}
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              required
+              className="w-full rounded-lg border border-[#687454] bg-[#090D08] px-4 py-3 text-white outline-none placeholder:text-gray-400 focus:border-[#B7E49A] focus:ring-1 focus:ring-[#B7E49A]"
+            />
+          </div>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <p className="mt-6 text-center text-sm text-slate-400">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Don't have an account?{" "}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  <Link
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              href="/customer/signup"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          className="text-blue-400 hover:underline"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                Create Account
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </Link>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  </p>
+          {/* Show Password */}
+          <label className="flex items-center gap-2 text-sm text-[#DCE8D0]">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+              className="accent-[#B7E49A]"
+            />
+            Show password
+          </label>
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </main>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              );
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+          {/* Login Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-[#B7E49A] py-3 font-semibold text-black transition hover:bg-[#C9EBAF] disabled:opacity-50"
+          >
+            {loading ? "Logging in..." : "Log In"}
+          </button>
+
+        </form>
+
+        {/* Error Message */}
+        {message && (
+          <p className="mt-5 text-center text-sm text-red-400">
+            {message}
+          </p>
+        )}
+
+        {/* Signup Link */}
+        <p className="mt-6 text-center text-sm text-[#DCE8D0]">
+          Don't have an account?{" "}
+          <Link
+            href="/customer/signup"
+            className="font-medium text-[#B7E49A] hover:underline"
+          >
+            Create Account
+          </Link>
+        </p>
+
+      </div>
+    </main>
+  );
+}

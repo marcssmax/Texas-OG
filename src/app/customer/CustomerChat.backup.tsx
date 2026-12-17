@@ -54,7 +54,7 @@ type ChatMessage = {
 };
 
 const fallbackDescription =
-  "Welcome to Gamebook Customer Support, powered by Luna Wheel. We are here to help you with questions, account assistance, technical issues and general enquiries. Contact our support team through this private conversation whenever you need assistance.";
+  "Welcome to TEXAS OG Customer Support, powered by Texas OG. We are here to help you with questions, account assistance, technical issues and general enquiries. Contact our support team through this private conversation whenever you need assistance.";
 
 function noteIcon(icon: string | null) {
   const icons: Record<string, string> = {
@@ -143,7 +143,7 @@ const chatEmojis = [
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const [description, setDescription] = useState(fallbackDescription);
-  const [displayName, setDisplayName] = useState("Luna Wheel");
+  const [displayName, setDisplayName] = useState("Texas OG");
 const [profilePictureUrl, setProfilePictureUrl] = useState("");
 const [welcomeMessage, setWelcomeMessage] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
@@ -273,7 +273,7 @@ useEffect(() => {
 
       if (settings.data?.profile_description) {
         setDescription(settings.data.profile_description);
-        setDisplayName(settings.data.display_name || "Luna Wheel");
+        setDisplayName(settings.data.display_name || "Texas OG");
 setProfilePictureUrl(settings.data.profile_picture_url || "");
 setWelcomeMessage(settings.data.welcome_message || "");
       }
@@ -602,7 +602,7 @@ if (selectedFile) {
         const detail = authError?.message || "No authenticated user was returned.";
         setMessageError(`Authentication check failed: ${detail}`);
         setMessageDiagnostic(`State user ID: ${currentUserId ?? "(empty)"} | Conversation ID: ${conversationId}`);
-        console.error("Gamebook send diagnostic — authentication:", {
+        console.error("TEXAS OG send diagnostic — authentication:", {
           authError,
           stateUserId: currentUserId,
           conversationId,
@@ -627,7 +627,7 @@ if (selectedFile) {
       ].join("\n");
 
       setMessageDiagnostic(diagnostic);
-      console.info("Gamebook send diagnostic:", {
+      console.info("TEXAS OG send diagnostic:", {
         authenticatedUserId,
         stateUserId: currentUserId,
         conversationId,
@@ -660,7 +660,7 @@ if (selectedFile) {
         .single();
 
       if (error) {
-        console.error("Gamebook message INSERT failed:", {
+        console.error("TEXAS OG message INSERT failed:", {
           code: error.code,
           message: error.message,
           details: error.details,
@@ -730,7 +730,7 @@ if (fileInputRef.current) {
       setReplyToMessage(null);
       setMessageDiagnostic("");
     } catch (error) {
-      console.error("Unexpected Gamebook send error:", error);
+      console.error("Unexpected TEXAS OG send error:", error);
       setMessageError(error instanceof Error ? error.message : "Unexpected error while sending message.");
     } finally {
       setSending(false);
@@ -825,7 +825,7 @@ if (fileInputRef.current) {
             <h1 className="text-2xl font-black tracking-[0.2em]">
               GAMEBOOK<span className="text-purple-400">.</span>
             </h1>
-            <p className="text-xs text-slate-400">POWERED BY LUNA WHEEL</p>
+            <p className="text-xs text-slate-400">POWERED BY Texas OG</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -952,7 +952,7 @@ onClick={() => {
               </div>
 
               <div>
-                <p className="font-semibold">Luna Wheel</p>
+                <p className="font-semibold">Texas OG</p>
                 <p className="text-xs text-amber-300">Support chat</p>
               </div>
             </button>
@@ -996,14 +996,14 @@ onClick={() => {
               </div>
 
               <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-slate-500">
-                GAMEBOOK SUPPORT INFORMATION
+                TEXAS OG SUPPORT INFORMATION
               </p>
             </div>
 
             <div className="mt-5 rounded-xl bg-black/20 p-4">
               <p className="text-sm font-semibold">Need assistance?</p>
               <p className="mt-2 text-xs leading-5 text-slate-400">
-                {welcomeMessage || "Send Luna Wheel a message whenever you need help."}
+                {welcomeMessage || "Send eel a message whenever you need help."}
               </p>
             </div>
           </aside>
@@ -1024,7 +1024,7 @@ onClick={() => {
   {profilePictureUrl ? (
     <img
       src={profilePictureUrl}
-      alt="Luna Wheel"
+      alt="Texas OG"
       className="h-full w-full object-cover"
     />
   ) : (
@@ -1088,7 +1088,7 @@ onClick={() => {
               </div>
             </div>
 
-            {/* LUNA WHEEL PROFILE */}
+            {/* Texas OG PROFILE */}
             {showProfile && (
               <div className="max-h-[75vh] overflow-y-auto border-b border-white/10 bg-[#121a30] p-5 sm:p-8">
                 <div className="text-center">
@@ -1107,13 +1107,13 @@ onClick={() => {
                   <h2 className="mt-4 text-2xl font-bold">{displayName}</h2>
 
                   <p className="mt-1 text-sm text-purple-300">
-                    Official Gamebook Support
+                    Official Texas OG Support
                   </p>
                 </div>
 
                 <div className="mx-auto mt-7 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.04] p-5">
                   <h3 className="mb-3 text-sm font-bold tracking-wider text-purple-300">
-                    ABOUT LUNA WHEEL
+                    ABOUT Texas OG
                   </h3>
 
                   <p className="text-sm leading-7 text-slate-300">
@@ -1233,11 +1233,11 @@ onClick={() => {
                       </div>
 
                       <h3 className="text-xl font-bold">
-                        Welcome to Luna Wheel, {username}!
+                        Welcome to Texas OG, {username}!
                       </h3>
 
                       <p className="mt-3 max-w-md text-sm leading-6 text-slate-400">
-  {welcomeMessage || "This is your private support conversation with Luna Wheel. Start a conversation whenever you need help."}
+  {welcomeMessage || "This is your private support conversation with Texas OG. Start a conversation whenever you need help."}
 </p>
 
                       {search && (
@@ -1247,7 +1247,7 @@ onClick={() => {
                       )}
 
                       <div className="mt-6 rounded-full border border-purple-400/20 bg-purple-500/10 px-4 py-2 text-xs text-purple-200">
-                        ✦ Your Gamebook support space
+                        ✦ Your support space
                       </div>
                     </div>
                   ) : (
@@ -1328,7 +1328,7 @@ onClick={() => {
                                   <p className="text-[10px] font-semibold text-yellow-200">
                                     {repliedMessage.sender_id === currentUserId
                                       ? "You"
-                                      : "Luna Wheel · Support"}
+                                      : "Texas OG · Support"}
                                   </p>
                                   <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-xs text-white/75">
                                     {repliedMessage.body}
@@ -1477,7 +1477,7 @@ onClick={() => {
                   <h3 className="mt-5 text-xl font-bold">Your Calls</h3>
 
                   <p className="mt-2 max-w-sm text-sm text-slate-400">
-                    Your voice and video call history with Luna Wheel will
+                    Your voice and video call history with Texas OG will
                     appear here.
                   </p>
 
@@ -1509,7 +1509,7 @@ onClick={() => {
 
                   <p className="mt-2 max-w-sm text-sm text-slate-400">
                     Photos, videos and documents shared in your conversation
-                    with Luna Wheel will appear here.
+                    with Texas OG will appear here.
                   </p>
 
                   <div className="mt-6 grid w-full max-w-sm grid-cols-3 gap-3">
@@ -1557,7 +1557,7 @@ onClick={() => {
                       <p className="text-xs font-semibold text-yellow-200">
                         Replying to {replyToMessage.sender_id === currentUserId
                           ? "your message"
-                          : "Luna Wheel · Support"}
+                          : "Texas OG · Support"}
                       </p>
                       <p className="mt-1 truncate text-xs text-gray-300">
                         {replyToMessage.body}
@@ -1671,7 +1671,7 @@ onClick={() => {
                 </div>
 
                 <p className="mt-2 text-center text-[10px] text-slate-600">
-                  GAMEBOOK • LUNA WHEEL
+                TEXAS • Texas OG
                 </p>
               </form>
             )}

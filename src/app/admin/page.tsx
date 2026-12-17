@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
       {/* Desktop Sidebar */}
       <aside className="fixed left-0 top-0 hidden h-screen w-64 border-r border-white/10 bg-[#10131d] p-6 md:block">
         <h1 className="text-2xl font-bold text-yellow-400">
-          GAMEBOOK
+          TEXAS-OG
         </h1>
 
         <p className="mt-1 text-xs text-gray-500">
@@ -77,7 +77,7 @@ export default async function AdminDashboard() {
             href="/admin/luna-wheel-profile"
             className="block rounded-xl px-4 py-3 text-gray-400 transition hover:bg-yellow-400/10 hover:text-yellow-400"
           >
-            Luna Wheel Profile
+            Texas OG Profile
           </Link>
 
           <Link
@@ -96,7 +96,7 @@ export default async function AdminDashboard() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold tracking-[0.2em] text-yellow-400">
-              GAMEBOOK ADMINISTRATION
+              TEXAS OG ADMINISTRATION
             </p>
 
             <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
@@ -156,7 +156,7 @@ export default async function AdminDashboard() {
             </h3>
 
             <p className="mt-2 text-sm text-gray-400">
-              Manage your Gamebook platform from one place.
+              Manage your TEXAS OG platform from one place.
             </p>
           </div>
 
@@ -172,7 +172,7 @@ export default async function AdminDashboard() {
             <DashboardLink
               href="/admin/luna-wheel-profile"
               icon="🎡"
-              title="Luna Wheel Profile"
+              title="Texas OG Profile"
               description="Manage the customer-facing support profile."
             />
 
@@ -209,7 +209,7 @@ export default async function AdminDashboard() {
         </div>
 
         <p className="mt-10 pb-4 text-center text-xs text-gray-600">
-          GAMEBOOK ADMINISTRATION SYSTEM
+          TEXAS OG ADMINISTRATION SYSTEM
         </p>
 
       </section>

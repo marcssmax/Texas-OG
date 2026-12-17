@@ -13,13 +13,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gamebook",
-  description: "Gamebook customer support messaging",
+  title: "Texas-OG",
+description: "Texas-OG customer support platform",
   manifest: "/manifest.json",
-  applicationName: "Gamebook",
+  applicationName: "Texas-OG",
   appleWebApp: {
     capable: true,
-    title: "Gamebook",
+    title: "Texas-OG",
     statusBarStyle: "black-translucent",
   },
   icons: {

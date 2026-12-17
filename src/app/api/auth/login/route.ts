@@ -11,7 +11,9 @@ export async function POST(request: Request) {
 
     const login = String(body.username ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
-    const mode = body.mode === "agent" ? "agent" : "customer";
+    const requestedMode = body.mode;
+const mode =
+  requestedMode === "agent" || requestedMode === "admin" ? "agent" : "customer";
 
     if (!login || !password) {
       return NextResponse.json(

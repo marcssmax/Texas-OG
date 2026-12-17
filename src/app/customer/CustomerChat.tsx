@@ -61,8 +61,12 @@ type ChatMessage = {
 function isEmojiOnlyMessage(value: string) {
   return /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u{1F1E6}-\u{1F1FF}\u20E3\s]+$/u.test(value.trim());
 }
+// Default profile picture. Put the image in the "public" folder with this name.
+// A picture saved in the admin portal (portal_settings) replaces it.
+const DEFAULT_SUPPORT_AVATAR = "/Texas-OG-profile.jpeg";
+
 const fallbackDescription =
-  "Welcome to Gamebook Customer Support, powered by Luna Wheel. We are here to help you with questions, account assistance, technical issues and general enquiries. Contact our support team through this private conversation whenever you need assistance.";
+  "Welcome to Customer Support, powered by Texas-OG. We are here to help you with questions, account assistance, technical issues and general enquiries. Contact our support team through this private conversation whenever you need assistance.";
 
 function noteIcon(icon: string | null) {
   const icons: Record<string, string> = {
@@ -175,8 +179,8 @@ export default function CustomerChat({ username }: Props) {
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const [description, setDescription] = useState(fallbackDescription);
-  const [displayName, setDisplayName] = useState("Luna Wheel");
-  const [profilePictureUrl, setProfilePictureUrl] = useState("");
+  const [displayName, setDisplayName] = useState("Texas-OG");
+  const [profilePictureUrl, setProfilePictureUrl] = useState(DEFAULT_SUPPORT_AVATAR);
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -472,8 +476,8 @@ export default function CustomerChat({ username }: Props) {
 
       if (settings.data?.profile_description) {
         setDescription(settings.data.profile_description);
-        setDisplayName(settings.data.display_name || "Luna Wheel");
-        setProfilePictureUrl(settings.data.profile_picture_url || "");
+        setDisplayName(settings.data.display_name && settings.data.display_name !== "Texas-OG" && settings.data.display_name !== "Luna Wheel" ? settings.data.display_name : "Texas-OG");
+        setProfilePictureUrl(settings.data.profile_picture_url || DEFAULT_SUPPORT_AVATAR);
         setWelcomeMessage(settings.data.welcome_message || "");
       }
 
@@ -510,6 +514,26 @@ export default function CustomerChat({ username }: Props) {
       if (userError || !user) {
         setMessageError("Please log in again to use support chat.");
         setMessagesLoading(false);
+        return;
+      }
+
+      // Staff accounts must not use the customer portal: send them to their own
+      // portal so no customer conversation is created for them.
+      const { data: roleRow } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (roleRow?.role === "admin") {
+        window.location.replace("/admin");
+        return;
+      }
+
+      if (roleRow?.role === "agent") {
+        window.location.replace("/agent");
         return;
       }
 
@@ -1139,27 +1163,27 @@ export default function CustomerChat({ username }: Props) {
   }
 
   const iconButton =
-    "flex h-10 w-10 items-center justify-center rounded-full text-[#0084FF] transition hover:bg-[#303030]";
+    "flex h-10 w-10 items-center justify-center rounded-full text-[#B7E49A] transition hover:bg-[#080D1D]";
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-[#18191A] text-white">
+    <main className="flex h-dvh flex-col overflow-hidden bg-[#080D1D] text-[#DCE8D0]">
       {currentUserId && <PresenceTracker userId={currentUserId} />}
-      <div className="pointer-events-none fixed inset-0 bg-[#18191A]" />
+      <div className="pointer-events-none fixed inset-0 bg-[#080D1D]" />
 
       <div className="relative mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col overflow-hidden p-0 sm:p-6">
 
         {/* HEADER */}
-        <header className={`${mobileDashboard ? "flex" : "hidden md:flex"} shrink-0 items-center justify-between border-b border-white/10 px-2 py-4`}>
+        <header className={`${mobileDashboard ? "flex" : "hidden md:flex"} shrink-0 items-center justify-between border-b border-white/10 px-3 py-3 sm:px-4 sm:py-4`}>
           <div>
-            <h1 className="text-2xl font-black tracking-[0.2em]">
-              GAMEBOOK<span className="text-purple-400">.</span>
+            <h1 className="m-0 text-xl font-extrabold leading-none tracking-[0.12em] text-[#687454] sm:text-2xl sm:tracking-[0.16em]">
+              TEXAS-OG
             </h1>
-            <p className="text-xs text-slate-400">POWERED BY LUNA WHEEL</p>
+      
           </div>
 
           <div className="flex items-center gap-3">
             <NotificationSetup />
-            <div className="hidden rounded-full border border-purple-400/30 bg-purple-500/10 px-4 py-2 text-xs text-purple-200 sm:block">
+            <div className="hidden rounded-full border border-[#687454]/60 bg-[#687454]/20 px-4 py-2 text-xs text-[#DCE8D0] sm:block">
               CUSTOMER PORTAL
             </div>
             <button
@@ -1207,12 +1231,12 @@ export default function CustomerChat({ username }: Props) {
 
           {/* LEFT SIDEBAR */}
           <aside className={`${mobileDashboard ? "block" : "hidden"} min-h-0 overflow-y-auto rounded-2xl border border-white/10 bg-white/[0.04] p-5 md:block`}>
-            <p className="mb-5 text-xs font-bold tracking-[0.2em] text-slate-500">
+            <p className="mb-5 text-xs font-bold tracking-[0.2em] text-[#DCE8D0]/45">
               YOUR ACCOUNT
             </p>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-blue-600 text-lg font-bold">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#687454] to-[#B7E49A] text-lg font-bold">
                 {username.charAt(0).toUpperCase()}
               </div>
 
@@ -1224,7 +1248,7 @@ export default function CustomerChat({ username }: Props) {
 
             <div className="my-6 border-t border-white/10" />
 
-            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-slate-500">
+            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#DCE8D0]/45">
               MENU
             </p>
 
@@ -1255,8 +1279,8 @@ export default function CustomerChat({ username }: Props) {
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl p-3 text-left capitalize transition ${
                     tab === item
-                      ? "border border-purple-400/30 bg-purple-500/15"
-                      : "text-slate-400 hover:bg-white/5"
+                      ? "border border-[#687454]/60 bg-[#687454]/25"
+                      : "text-[#DCE8D0]/65 hover:bg-white/5"
                   }`}
                 >
                   {item === "chats" && <Icon name="chat" />}
@@ -1269,7 +1293,7 @@ export default function CustomerChat({ username }: Props) {
 
             <div className="my-6 border-t border-white/10" />
 
-            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-slate-500">
+            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#DCE8D0]/45">
               CONVERSATION
             </p>
 
@@ -1278,49 +1302,58 @@ export default function CustomerChat({ username }: Props) {
                 setTab("chats");
                 setShowProfile(true);
               }}
-              className="flex w-full items-center gap-3 rounded-xl border border-purple-400/30 bg-purple-500/10 p-3 text-left transition hover:bg-purple-500/20"
+              className="flex w-full items-center gap-3 rounded-xl border border-[#687454]/60 bg-[#687454]/20 p-3 text-left transition hover:bg-[#687454]/35"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-lg">
-                🎧
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#687454] to-[#B7E49A] text-lg">
+                {profilePictureUrl ? (
+                  <img
+                    src={profilePictureUrl}
+                    alt="Texas-OG"
+                    onError={() => setProfilePictureUrl("")}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  "🎧"
+                )}
               </div>
 
               <div>
-                <p className="font-semibold">Luna Wheel</p>
-                <p className="text-xs text-[#B0B3B8]">Support chat</p>
+                <p className="font-semibold">Texas-OG</p>
+                <p className="text-xs text-[#DCE8D0]">Support chat</p>
               </div>
             </button>
 
             {/* SHORT NOTES */}
-            <div className="mt-6 rounded-xl border border-purple-400/20 bg-[#111529] p-4">
+            <div className="mt-6 rounded-xl border border-[#687454]/50 bg-[#080D1D] p-4">
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs font-bold tracking-[0.15em] text-purple-300">
+                <p className="text-xs font-bold tracking-[0.15em] text-[#B7E49A]">
                   SHORT NOTES
                 </p>
-                <span className="text-purple-300">✦</span>
+                <span className="text-[#B7E49A]">✦</span>
               </div>
 
               <div className="space-y-4">
                 {loading && (
-                  <p className="text-xs text-slate-500">Loading notes...</p>
+                  <p className="text-xs text-[#DCE8D0]/45">Loading notes...</p>
                 )}
 
                 {!loading && notes.length === 0 && (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#DCE8D0]/45">
                     No support notes published.
                   </p>
                 )}
 
                 {notes.map((note) => (
                   <div key={note.id} className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/10 text-purple-300">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#687454]/20 text-[#B7E49A]">
                       {noteIcon(note.icon)}
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-200">
+                      <p className="text-xs font-semibold text-[#DCE8D0]">
                         {note.title}
                       </p>
-                      <p className="mt-1 text-[11px] leading-5 text-slate-400">
+                      <p className="mt-1 text-[11px] leading-5 text-[#DCE8D0]/65">
                         {note.description}
                       </p>
                     </div>
@@ -1328,24 +1361,24 @@ export default function CustomerChat({ username }: Props) {
                 ))}
               </div>
 
-              <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-slate-500">
+              <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-[#DCE8D0]/45">
                 GAMEBOOK SUPPORT INFORMATION
               </p>
             </div>
 
             <div className="mt-5 rounded-xl bg-black/20 p-4">
               <p className="text-sm font-semibold">Need assistance?</p>
-              <p className="mt-2 text-xs leading-5 text-slate-400">
-                {welcomeMessage || "Send Luna Wheel a message whenever you need help."}
+              <p className="mt-2 text-xs leading-5 text-[#DCE8D0]/65">
+                {welcomeMessage || "Send Texas-OG a message whenever you need help."}
               </p>
             </div>
           </aside>
 
           {/* MAIN CHAT PANEL */}
-          <section className={`${mobileDashboard ? "hidden" : "flex"} min-h-0 flex-col overflow-hidden rounded-none border-0 bg-[#242526] shadow-none md:flex md:rounded-2xl md:border md:border-white/10 md:shadow-2xl md:shadow-purple-950/20`}>
+          <section className={`${mobileDashboard ? "hidden" : "flex"} min-h-0 flex-col overflow-hidden rounded-none border-0 bg-[#000000] shadow-none md:flex md:rounded-2xl md:border md:border-white/10 md:shadow-2xl md:shadow-black/40`}>
 
             {/* CHAT HEADER */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#242526] px-3 py-3 sm:px-4">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#000000] px-3 py-3 sm:px-4">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
@@ -1362,7 +1395,7 @@ export default function CustomerChat({ username }: Props) {
                     setShowProfile(false);
                     setShowSearch(false);
                   }}
-                  className="flex w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[#0084FF] transition hover:bg-[#303030] md:hidden"
+                  className="flex w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[#B7E49A] transition hover:bg-[#080D1D] md:hidden"
                   aria-label="Back to dashboard"
                 >
                   <Icon name="arrow-left" />
@@ -1376,12 +1409,13 @@ export default function CustomerChat({ username }: Props) {
                   }}
                   className="flex min-w-0 items-center gap-2.5 text-left hover:opacity-80"
                 >
-                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#303030]">
-                    <span aria-hidden="true" className="absolute bottom-0 right-0 z-10 h-3 w-3 rounded-full border-2 border-[#242526] bg-green-500" />
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#080D1D]">
+                    <span aria-hidden="true" className="absolute bottom-0 right-0 z-10 h-3 w-3 rounded-full border-2 border-[#000000] bg-green-500" />
                     {profilePictureUrl ? (
                       <img
                         src={profilePictureUrl}
-                        alt="Luna Wheel"
+                        alt="Texas-OG"
+                        onError={() => setProfilePictureUrl("")}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -1390,7 +1424,7 @@ export default function CustomerChat({ username }: Props) {
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="truncate text-[15px] font-semibold text-white">
+                    <h2 className="truncate text-[15px] font-semibold text-[#DCE8D0]">
                       {displayName}
                     </h2>
                     <p className="flex items-center gap-1 text-[11px] text-green-400">
@@ -1437,19 +1471,20 @@ export default function CustomerChat({ username }: Props) {
             </div>
 
             {/* Enable-notifications prompt (the page header is hidden on phones) */}
-            <div className="border-b border-white/10 bg-[#242526] px-3 py-2 empty:hidden">
+            <div className="border-b border-white/10 bg-[#000000] px-3 py-2 empty:hidden">
               <NotificationSetup />
             </div>
 
-            {/* LUNA WHEEL PROFILE */}
+            {/* TEXAS-OG PROFILE */}
             {showProfile && (
-              <div className="max-h-[75vh] overflow-y-auto border-b border-white/10 bg-[#242526] p-5 sm:p-8">
+              <div className="max-h-[75vh] overflow-y-auto border-b border-white/10 bg-[#000000] p-5 sm:p-8">
                 <div className="text-center">
-                  <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-purple-400/30 bg-gradient-to-br from-purple-500 to-blue-500">
+                  <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-[#687454]/60 bg-gradient-to-br from-[#687454] to-[#B7E49A]">
                     {profilePictureUrl ? (
                       <img
                         src={profilePictureUrl}
                         alt={displayName}
+                        onError={() => setProfilePictureUrl("")}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -1459,23 +1494,23 @@ export default function CustomerChat({ username }: Props) {
 
                   <h2 className="mt-4 text-2xl font-bold">{displayName}</h2>
 
-                  <p className="mt-1 text-sm text-purple-300">
-                    Official Gamebook Support
+                  <p className="mt-1 text-sm text-[#B7E49A]">
+                    Official Chat Support
                   </p>
                 </div>
 
                 <div className="mx-auto mt-7 max-w-2xl rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                  <h3 className="mb-3 text-sm font-bold tracking-wider text-purple-300">
-                    ABOUT LUNA WHEEL
+                  <h3 className="mb-3 text-sm font-bold tracking-wider text-[#B7E49A]">
+                    ABOUT TEXAS-OG
                   </h3>
 
-                  <p className="text-sm leading-7 text-slate-300">
+                  <p className="text-sm leading-7 text-[#DCE8D0]/80">
                     {description}
                   </p>
                 </div>
 
                 <div className="mx-auto mt-6 max-w-2xl">
-                  <h3 className="mb-4 text-sm font-bold tracking-wider text-purple-300">
+                  <h3 className="mb-4 text-sm font-bold tracking-wider text-[#B7E49A]">
                     SHORT NOTES
                   </h3>
 
@@ -1486,7 +1521,7 @@ export default function CustomerChat({ username }: Props) {
                         className="rounded-xl border border-white/10 bg-white/[0.04] p-4"
                       >
                         <h4 className="text-sm font-semibold">{note.title}</h4>
-                        <p className="mt-2 text-xs leading-5 text-slate-400">
+                        <p className="mt-2 text-xs leading-5 text-[#DCE8D0]/65">
                           {note.description}
                         </p>
                       </article>
@@ -1495,19 +1530,19 @@ export default function CustomerChat({ username }: Props) {
                 </div>
 
                 <div className="mx-auto mt-7 max-w-2xl">
-                  <h3 className="mb-4 text-sm font-bold tracking-wider text-purple-300">
+                  <h3 className="mb-4 text-sm font-bold tracking-wider text-[#B7E49A]">
                     ANNOUNCEMENTS & UPDATES
                   </h3>
 
                   <div className="space-y-3">
                     {loading && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#DCE8D0]/45">
                         Loading announcements...
                       </p>
                     )}
 
                     {!loading && announcements.length === 0 && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#DCE8D0]/45">
                         No announcements published.
                       </p>
                     )}
@@ -1519,11 +1554,11 @@ export default function CustomerChat({ username }: Props) {
                       >
                         <h4 className="font-semibold">{item.title}</h4>
 
-                        <p className="mt-2 text-sm leading-6 text-slate-400">
+                        <p className="mt-2 text-sm leading-6 text-[#DCE8D0]/65">
                           {item.description}
                         </p>
 
-                        <p className="mt-3 text-[10px] text-purple-300">
+                        <p className="mt-3 text-[10px] text-[#B7E49A]">
                           {new Date(item.created_at).toLocaleDateString()}
                         </p>
                       </article>
@@ -1534,14 +1569,14 @@ export default function CustomerChat({ username }: Props) {
                 <div className="mt-7 flex flex-wrap justify-center gap-3">
                   <button
                     onClick={() => startCall("voice")}
-                    className="flex items-center gap-2 rounded-xl border border-purple-400/30 bg-purple-500/15 px-5 py-3 text-sm text-purple-200"
+                    className="flex items-center gap-2 rounded-xl border border-[#687454]/60 bg-[#687454]/25 px-5 py-3 text-sm text-[#DCE8D0]"
                   >
                     <Icon name="phone" /> Voice call
                   </button>
 
                   <button
                     onClick={() => startCall("video")}
-                    className="flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-500/15 px-5 py-3 text-sm text-blue-200"
+                    className="flex items-center gap-2 rounded-xl border border-[#687454]/60 bg-[#687454]/25 px-5 py-3 text-sm text-[#DCE8D0]"
                   >
                     <Icon name="video" /> Video call
                   </button>
@@ -1550,7 +1585,7 @@ export default function CustomerChat({ username }: Props) {
                 <div className="mt-5 text-center">
                   <button
                     onClick={() => setShowProfile(false)}
-                    className="text-xs text-slate-400 hover:text-white"
+                    className="text-xs text-[#DCE8D0]/65 hover:text-[#DCE8D0]"
                   >
                     Back to conversation
                   </button>
@@ -1566,7 +1601,7 @@ export default function CustomerChat({ username }: Props) {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search messages in this chat..."
-                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#303030] px-4 py-3 text-sm outline-none focus:border-purple-400"
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#080D1D] px-4 py-3 text-sm outline-none focus:border-[#B7E49A]"
                   />
                   {search && (
                     <button
@@ -1574,14 +1609,14 @@ export default function CustomerChat({ username }: Props) {
                       onClick={() => setSearch("")}
                       aria-label="Clear search"
                       title="Clear search"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg text-slate-300 hover:bg-white/20"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg text-[#DCE8D0]/80 hover:bg-white/20"
                     >
                       ×
                     </button>
                   )}
                 </div>
                 {search && (
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-[#DCE8D0]/65">
                     {filteredMessages.length} matching {filteredMessages.length === 1 ? "message" : "messages"}
                   </p>
                 )}
@@ -1590,10 +1625,10 @@ export default function CustomerChat({ username }: Props) {
 
             {/* CHAT / CALLS / MEDIA CONTENT */}
             <div
-              className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#18191A] p-5"
+              className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#080D1D] p-3 sm:p-5"
               style={{
                 backgroundImage:
-                  "linear-gradient(rgba(24,25,26,0.78), rgba(24,25,26,0.78)), url('/luna-wheel-chat-bg.png')",
+                  "linear-gradient(rgba(8,13,29,0.82), rgba(8,13,29,0.82)), url('/Texas-OG-chat-bg.png')",
                 backgroundPosition: "center",
                 backgroundSize: "cover",
                 backgroundRepeat: "no-repeat",
@@ -1603,30 +1638,30 @@ export default function CustomerChat({ username }: Props) {
               {!showProfile && tab === "chats" && (
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                   {messagesLoading ? (
-                    <div className="flex flex-1 items-center justify-center text-sm text-slate-400">
+                    <div className="flex flex-1 items-center justify-center text-sm text-[#DCE8D0]/65">
                       Loading your conversation...
                     </div>
                   ) : filteredMessages.length === 0 ? (
                     <div className="flex flex-1 flex-col items-center justify-center text-center">
-                      <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-purple-400/30 bg-purple-500/10 text-4xl">
+                      <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#687454]/60 bg-[#687454]/20 text-4xl">
                         🎮
                       </div>
 
                       <h3 className="text-xl font-bold">
-                        Welcome to Luna Wheel, {username}!
+                        Welcome to Texas-OG, {username}!
                       </h3>
 
-                      <p className="mt-3 max-w-md text-sm leading-6 text-slate-400">
-                        {welcomeMessage || "This is your private support conversation with Luna Wheel. Start a conversation whenever you need help."}
+                      <p className="mt-3 max-w-md text-sm leading-6 text-[#DCE8D0]/65">
+                        {welcomeMessage || "This is your private support conversation with Texas-OG. Start a conversation whenever you need help."}
                       </p>
 
                       {search && (
-                        <p className="mt-4 text-xs text-slate-500">
+                        <p className="mt-4 text-xs text-[#DCE8D0]/45">
                           No matching messages found.
                         </p>
                       )}
 
-                      <div className="mt-6 rounded-full border border-purple-400/20 bg-purple-500/10 px-4 py-2 text-xs text-purple-200">
+                      <div className="mt-6 rounded-full border border-[#687454]/50 bg-[#687454]/20 px-4 py-2 text-xs text-[#DCE8D0]">
                         ✦ Your Gamebook support space
                       </div>
                     </div>
@@ -1659,6 +1694,7 @@ export default function CustomerChat({ username }: Props) {
                             />
                           );
                         }
+                        // Only the authenticated customer's own messages are outgoing/right aligned.
                         const isMine = item.sender_id === currentUserId;
                         const hasMedia = attachments.some(
                           (attachment) => attachment.message_id === item.id
@@ -1702,10 +1738,10 @@ export default function CustomerChat({ username }: Props) {
                             <div
                               className={`w-fit min-w-0 max-w-[70%] rounded-2xl ${
                                 hasMedia
-                                  ? "border border-white/10 bg-transparent p-1 text-white"
+                                  ? "border border-white/10 bg-transparent p-1 text-[#DCE8D0]"
                                   : isMine
-                                    ? "px-3 py-2 rounded-br-sm bg-[#0084FF] text-white"
-                                    : "px-3 py-2 rounded-bl-sm bg-[#303030] text-white"
+                                    ? "px-3 py-2 rounded-br-sm bg-[#B7E49A] text-[#080D1D]"
+                                    : "px-3 py-2 rounded-bl-sm bg-[#080D1D] text-[#DCE8D0]"
                               }`}
                             >
                               {repliedMessage && (
@@ -1734,9 +1770,9 @@ export default function CustomerChat({ username }: Props) {
                                   <p className="text-[10px] font-semibold text-yellow-200">
                                     {repliedMessage.sender_id === currentUserId
                                       ? "You"
-                                      : "Luna Wheel · Support"}
+                                      : "Texas-OG · Support"}
                                   </p>
-                                  <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-xs text-white/75">
+                                  <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap break-words text-xs text-[#DCE8D0]/75">
                                     {repliedMessage.body}
                                   </p>
                                 </button>
@@ -1801,10 +1837,10 @@ export default function CustomerChat({ username }: Props) {
                                         item.failed
                                           ? "text-red-300"
                                           : item.pending
-                                            ? "text-white/60"
+                                            ? "text-[#DCE8D0]/60"
                                             : item.read_at
                                               ? "text-sky-300"
-                                              : "text-white/60"
+                                              : "text-[#DCE8D0]/60"
                                       }
                                     >
                                       {item.failed
@@ -1844,7 +1880,7 @@ export default function CustomerChat({ username }: Props) {
                                         onClick={() => void toggleReaction(item.id, emoji)}
                                         className={`rounded-full border px-2 py-0.5 text-xs transition ${
                                           reactedByMe
-                                            ? "border-blue-400 bg-blue-500/20 text-blue-200"
+                                            ? "border-[#B7E49A] bg-[#687454]/30 text-[#DCE8D0]"
                                             : "border-white/15 bg-black/20 hover:bg-white/10"
                                         }`}
                                         title={reactedByMe ? "Remove your reaction" : "React with this emoji"}
@@ -1858,14 +1894,14 @@ export default function CustomerChat({ username }: Props) {
                             </div>
 
                             {contextMenuMessageId === item.id && (
-                              <div className="absolute z-30 mt-2 rounded-xl border border-white/10 bg-[#151d32] p-1 shadow-xl">
+                              <div className="absolute z-30 mt-2 rounded-xl border border-white/10 bg-[#080D1D] p-1 shadow-xl">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setReplyToMessage(item);
                                     setContextMenuMessageId(null);
                                   }}
-                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white hover:bg-white/10"
+                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-[#DCE8D0] hover:bg-white/10"
                                 >
                                   Reply
                                 </button>
@@ -1875,7 +1911,7 @@ export default function CustomerChat({ username }: Props) {
                                     setReactionPickerMessageId(item.id);
                                     setContextMenuMessageId(null);
                                   }}
-                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white hover:bg-white/10"
+                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-[#DCE8D0] hover:bg-white/10"
                                 >
                                   React
                                 </button>
@@ -1890,7 +1926,7 @@ export default function CustomerChat({ username }: Props) {
                                       console.error("Could not copy message:", error);
                                     }
                                   }}
-                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white hover:bg-white/10"
+                                  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-[#DCE8D0] hover:bg-white/10"
                                 >
                                   {copiedMessageId === item.id ? "Copied ✓" : "Copy"}
                                 </button>
@@ -1898,7 +1934,7 @@ export default function CustomerChat({ username }: Props) {
                             )}
 
                             {reactionPickerMessageId === item.id && (
-                              <div className="absolute z-30 mt-2 flex max-w-[min(90vw,320px)] flex-wrap gap-2 rounded-2xl border border-white/10 bg-[#151d32] p-2 shadow-xl">
+                              <div className="absolute z-30 mt-2 flex max-w-[min(90vw,320px)] flex-wrap gap-2 rounded-2xl border border-white/10 bg-[#080D1D] p-2 shadow-xl">
                                 {["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉", "👏", "😍", "🙌", "💯"].map((emoji) => (
                                   <button
                                     key={emoji}
@@ -1931,7 +1967,7 @@ export default function CustomerChat({ username }: Props) {
                             isNearBottomRef.current = true;
                             setNewIncomingCount(0);
                           }}
-                          className="absolute bottom-4 right-4 z-30 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-purple-600 px-3 text-white shadow-xl"
+                          className="absolute bottom-4 right-4 z-30 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#B7E49A] px-3 text-[#080D1D] shadow-xl"
                         >
                           <span className="text-lg">↓</span>
                           <span className="text-xs font-semibold">{newIncomingCount}</span>
@@ -1946,19 +1982,19 @@ export default function CustomerChat({ username }: Props) {
                 <div className="flex flex-1 items-center justify-center overflow-y-auto py-6">
                   <form
                     onSubmit={handleChangePassword}
-                    className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111827]/80 p-6 shadow-xl"
+                    className="w-full max-w-md rounded-2xl border border-white/10 bg-[#080D1D]/95 p-6 shadow-xl"
                   >
-                    <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-500/10 text-purple-300">
+                    <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#687454]/50 bg-[#687454]/20 text-[#B7E49A]">
                       <Icon name="lock" />
                     </div>
 
                     <h3 className="text-xl font-bold">Change Password</h3>
-                    <p className="mt-2 text-sm text-slate-400">
+                    <p className="mt-2 text-sm text-[#DCE8D0]/65">
                       Keep your Gamebook account secure by using a strong password.
                     </p>
 
                     <div className="mt-6 space-y-4">
-                      <label className="block text-sm text-slate-300">
+                      <label className="block text-sm text-[#DCE8D0]/80">
                         Current password
                         <input
                           type="password"
@@ -1966,12 +2002,12 @@ export default function CustomerChat({ username }: Props) {
                           required
                           value={currentPassword}
                           onChange={(event) => setCurrentPassword(event.target.value)}
-                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-purple-400"
+                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-[#DCE8D0] outline-none focus:border-[#B7E49A]"
                           placeholder="Enter current password"
                         />
                       </label>
 
-                      <label className="block text-sm text-slate-300">
+                      <label className="block text-sm text-[#DCE8D0]/80">
                         New password
                         <input
                           type="password"
@@ -1980,12 +2016,12 @@ export default function CustomerChat({ username }: Props) {
                           minLength={8}
                           value={newPassword}
                           onChange={(event) => setNewPassword(event.target.value)}
-                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-purple-400"
+                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-[#DCE8D0] outline-none focus:border-[#B7E49A]"
                           placeholder="At least 8 characters"
                         />
                       </label>
 
-                      <label className="block text-sm text-slate-300">
+                      <label className="block text-sm text-[#DCE8D0]/80">
                         Confirm new password
                         <input
                           type="password"
@@ -1994,7 +2030,7 @@ export default function CustomerChat({ username }: Props) {
                           minLength={8}
                           value={confirmPassword}
                           onChange={(event) => setConfirmPassword(event.target.value)}
-                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-purple-400"
+                          className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-[#DCE8D0] outline-none focus:border-[#B7E49A]"
                           placeholder="Enter new password again"
                         />
                       </label>
@@ -2015,7 +2051,7 @@ export default function CustomerChat({ username }: Props) {
                     <button
                       type="submit"
                       disabled={passwordLoading}
-                      className="mt-6 w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 text-sm font-semibold hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#687454] to-[#B7E49A] px-5 py-3 text-sm font-semibold text-[#080D1D] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {passwordLoading ? "Updating password..." : "Update Password"}
                     </button>
@@ -2025,15 +2061,15 @@ export default function CustomerChat({ username }: Props) {
 
               {!showProfile && tab === "media" && (
                 <div className="flex flex-1 flex-col items-center justify-center text-center">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-purple-400/20 bg-purple-500/10 text-purple-300">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#687454]/50 bg-[#687454]/20 text-[#B7E49A]">
                     <Icon name="image" />
                   </div>
 
                   <h3 className="mt-5 text-xl font-bold">Media & Files</h3>
 
-                  <p className="mt-2 max-w-sm text-sm text-slate-400">
+                  <p className="mt-2 max-w-sm text-sm text-[#DCE8D0]/65">
                     Photos, videos and documents shared in your conversation
-                    with Luna Wheel will appear here.
+                    with Texas-OG will appear here.
                   </p>
 
                   <div className="mt-6 grid w-full max-w-sm grid-cols-3 gap-3">
@@ -2042,7 +2078,7 @@ export default function CustomerChat({ username }: Props) {
                         key={label}
                         className="rounded-xl border border-white/10 bg-white/5 p-4"
                       >
-                        <div className="text-2xl text-purple-300">
+                        <div className="text-2xl text-[#B7E49A]">
                           {label === "Photos"
                             ? "▧"
                             : label === "Videos"
@@ -2050,7 +2086,7 @@ export default function CustomerChat({ username }: Props) {
                               : "▤"}
                         </div>
 
-                        <p className="mt-2 text-xs text-slate-400">{label}</p>
+                        <p className="mt-2 text-xs text-[#DCE8D0]/65">{label}</p>
                       </div>
                     ))}
                   </div>
@@ -2061,7 +2097,7 @@ export default function CustomerChat({ username }: Props) {
             {/* MESSAGE INPUT */}
             {tab === "chats" && !showProfile && (
               <form
-                className="shrink-0 border-t border-white/10 bg-[#242526] p-3"
+                className="shrink-0 border-t border-white/10 bg-[#000000] p-3"
                 onSubmit={sendMessage}
               >
                 {messageError && (
@@ -2076,21 +2112,21 @@ export default function CustomerChat({ username }: Props) {
                 )}
 
                 {replyToMessage && (
-                  <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border-l-2 border-yellow-300 bg-[#303030] px-3 py-2">
+                  <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border-l-2 border-yellow-300 bg-[#080D1D] px-3 py-2">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-yellow-200">
                         Replying to {replyToMessage.sender_id === currentUserId
                           ? "your message"
-                          : "Luna Wheel · Support"}
+                          : "Texas-OG · Support"}
                       </p>
-                      <p className="mt-1 truncate text-xs text-gray-300">
+                      <p className="mt-1 truncate text-xs text-[#DCE8D0]/80">
                         {replyToMessage.body}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setReplyToMessage(null)}
-                      className="shrink-0 rounded-full px-2 py-1 text-gray-300 hover:bg-white/10"
+                      className="shrink-0 rounded-full px-2 py-1 text-[#DCE8D0]/80 hover:bg-white/10"
                       aria-label="Cancel reply"
                     >
                       ✕
@@ -2098,13 +2134,13 @@ export default function CustomerChat({ username }: Props) {
                   </div>
                 )}
                 {selectedUploadFile && (
-                  <div className="mb-3 flex items-center justify-between rounded-xl border border-purple-400/30 bg-purple-500/10 p-3">
+                  <div className="mb-3 flex items-center justify-between rounded-xl border border-[#687454]/60 bg-[#687454]/20 p-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-white">
+                      <p className="truncate text-sm font-medium text-[#DCE8D0]">
                         {selectedUploadFile.type.startsWith("video/") ? "🎥 " : "📷 "}
                         {selectedUploadFile.name}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#DCE8D0]/65">
                         {(selectedUploadFile.size / (1024 * 1024)).toFixed(2)} MB · Ready to send
                       </p>
                     </div>
@@ -2117,14 +2153,14 @@ export default function CustomerChat({ username }: Props) {
                           fileInputRef.current.value = "";
                         }
                       }}
-                      className="ml-3 rounded-full px-3 py-1 text-white hover:bg-white/10"
+                      className="ml-3 rounded-full px-3 py-1 text-[#DCE8D0] hover:bg-white/10"
                       aria-label="Remove attachment"
                     >
                       ✕
                     </button>
                   </div>
                 )}
-                <div className="relative flex items-center gap-2 rounded-full bg-[#303030] p-1.5">
+                <div className="relative flex items-center gap-2 rounded-full bg-[#080D1D] p-1.5">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -2137,7 +2173,7 @@ export default function CustomerChat({ username }: Props) {
                     hidden
                   />
                   {showEmojiPicker && (
-                    <div className="absolute bottom-full left-0 mb-3 grid grid-cols-8 gap-2 rounded-xl border border-white/10 bg-[#303030] p-3 shadow-xl">
+                    <div className="absolute bottom-full left-0 mb-3 grid grid-cols-8 gap-2 rounded-xl border border-white/10 bg-[#080D1D] p-3 shadow-xl">
                       {chatEmojis.map((emoji) => (
                         <button
                           key={emoji}
@@ -2154,7 +2190,7 @@ export default function CustomerChat({ username }: Props) {
                     type="button"
                     onClick={() => setShowEmojiPicker((current) => !current)}
                     disabled={messagesLoading || !conversationId || sending}
-                    className="shrink-0 rounded-full px-2 text-xl text-[#0084FF] hover:bg-white/10"
+                    className="shrink-0 rounded-full px-2 text-xl text-[#B7E49A] hover:bg-white/10"
                     aria-label="Open emoji picker"
                   >
                     😊
@@ -2167,14 +2203,14 @@ export default function CustomerChat({ username }: Props) {
                     }}
                     placeholder="Type your message..."
                     disabled={messagesLoading || !conversationId || sending}
-                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
+                    className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-[#DCE8D0] outline-none placeholder:text-[#DCE8D0]/45 disabled:opacity-50"
                   />
 
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={messagesLoading || !conversationId || sending || uploading}
-                    className="rounded-full px-3 py-2 text-sm text-[#0084FF] hover:bg-white/10 disabled:opacity-50"
+                    className="rounded-full px-3 py-2 text-sm text-[#B7E49A] hover:bg-white/10 disabled:opacity-50"
                     title="Attach photo or video"
                   >
                     <span>📎</span>
@@ -2188,7 +2224,7 @@ export default function CustomerChat({ username }: Props) {
                       sending ||
                       uploading
                     }
-                    className="rounded-full bg-[#0084FF] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-40"
+                    className="rounded-full bg-[#B7E49A] px-5 py-2.5 text-sm font-semibold text-[#080D1D] transition hover:brightness-110 disabled:opacity-40"
                   >
                     {sending ? "Sending..." : "Send ↗"}
                   </button>
@@ -2208,7 +2244,7 @@ export default function CustomerChat({ username }: Props) {
           <button
             type="button"
             onClick={(event) => { event.stopPropagation(); closeFullScreenImage(); }}
-            className="absolute right-5 top-5 z-10 rounded-full bg-white/10 px-4 py-2 text-2xl text-white hover:bg-white/20"
+            className="absolute right-5 top-5 z-10 rounded-full bg-white/10 px-4 py-2 text-2xl text-[#DCE8D0] hover:bg-white/20"
             aria-label="Close image viewer"
           >
             ×
@@ -2267,7 +2303,7 @@ export default function CustomerChat({ username }: Props) {
             opacity: Math.max(0.3, 1 - Math.abs(toastOffset.x) / 250),
             touchAction: "none",
           }}
-          className="fixed left-1/2 top-3 z-[9998] flex w-[min(92vw,380px)] items-center gap-2 rounded-2xl border border-white/10 bg-[#303030] p-3 shadow-2xl"
+          className="fixed left-1/2 top-3 z-[9998] flex w-[min(92vw,380px)] items-center gap-2 rounded-2xl border border-white/10 bg-[#080D1D] p-3 shadow-2xl"
         >
           <button
             type="button"
@@ -2280,16 +2316,16 @@ export default function CustomerChat({ username }: Props) {
             }}
             className="flex min-w-0 flex-1 items-center gap-3 text-left"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#18191A]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#080D1D]">
               {profilePictureUrl ? (
-                <img src={profilePictureUrl} alt="" className="h-full w-full object-cover" />
+                <img src={profilePictureUrl} alt="" onError={() => setProfilePictureUrl("")} className="h-full w-full object-cover" />
               ) : (
                 "🎧"
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-white">{displayName}</p>
-              <p className="truncate text-xs text-slate-300">{toast.text}</p>
+              <p className="text-sm font-semibold text-[#DCE8D0]">{displayName}</p>
+              <p className="truncate text-xs text-[#DCE8D0]/80">{toast.text}</p>
             </div>
           </button>
 
@@ -2297,7 +2333,7 @@ export default function CustomerChat({ username }: Props) {
             type="button"
             onClick={() => setToast(null)}
             aria-label="Dismiss notification"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-gray-300 hover:bg-white/10"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-[#DCE8D0]/80 hover:bg-white/10"
           >
             ×
           </button>

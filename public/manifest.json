@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Gamebook",
-  "short_name": "Gamebook",
-  "description": "Gamebook customer support messaging",
+  "name": "Texas-OG",
+  "short_name": "Texas-OG",
+  "description": "Texas-OG customer support messaging",
   "start_url": "/customer",
   "scope": "/",
   "display": "standalone",

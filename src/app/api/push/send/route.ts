@@ -147,7 +147,7 @@ export async function POST(request: Request) {
           .eq("id", 1)
           .maybeSingle();
 
-        const supportName = settings?.display_name?.trim() || "Luna Wheel";
+        const supportName = settings?.display_name?.trim() || "Texas OG";
 
         recipientIds = [conversation.customer_id];
 
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
             .eq("id", 1)
             .maybeSingle();
 
-          const supportName = settings?.display_name?.trim() || "Luna Wheel";
+          const supportName = settings?.display_name?.trim() || "Texas OG";
           const customerUrl = `/customer?conversation=${conversationId}`;
 
           recipientIds = [conversation.customer_id];

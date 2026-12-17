@@ -45,32 +45,40 @@ export default function AgentLogin() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#090b12] px-4 py-10 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-purple-400/20 bg-[#141824] p-8 shadow-2xl shadow-purple-950/20">
+    <main className="flex min-h-screen items-center justify-center bg-[#090D18] px-4 py-10 text-white">
+
+      {/* Black Agent Login Card */}
+      <div className="w-full max-w-md rounded-2xl border border-[#687454]/40 bg-black p-8 shadow-2xl">
+
+        {/* Header */}
         <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold tracking-wide text-yellow-400">
-            LUNA WHEEL
+          <h1 className="text-4xl font-bold tracking-wide text-[#B7E49A]">
+            TEXAS-OG
           </h1>
-          <p className="mt-2 text-sm font-normal tracking-wide text-yellow-200/80">
+
+          <p className="mt-2 text-sm font-normal tracking-wide text-[#B7E49A]">
             Stay Connected. Just a Message Away.
           </p>
 
-          <p className="mt-2 text-sm text-purple-300">
-            LUNA WHEEL SUPPORT TEAM
+          <p className="mt-2 text-sm text-[#AAB891]">
+            TEXAS-OG SUPPORT TEAM
           </p>
 
-          <h2 className="mt-7 text-2xl font-semibold">
+          <h2 className="mt-7 text-2xl font-semibold text-white">
             Agent Login
           </h2>
 
-          <p className="mt-2 text-sm text-gray-400">
+          <p className="mt-2 text-sm text-[#AAB891]">
             Sign in to access your shared support inbox.
           </p>
         </div>
 
+        {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-5">
+
+          {/* Agent Email */}
           <div>
-            <label className="mb-2 block text-sm font-medium">
+            <label className="mb-2 block text-sm font-medium text-[#DCE8D0]">
               Agent Email
             </label>
 
@@ -81,12 +89,13 @@ export default function AgentLogin() {
               placeholder="Enter your registered email"
               autoComplete="username"
               required
-              className="w-full rounded-lg border border-slate-600 bg-[#0d111b] px-4 py-3 outline-none focus:border-purple-400"
+              className="w-full rounded-lg border border-[#687454] bg-[#090D08] px-4 py-3 text-white outline-none placeholder:text-gray-400 focus:border-[#B7E49A] focus:ring-1 focus:ring-[#B7E49A]"
             />
           </div>
 
+          {/* Password */}
           <div>
-            <label className="mb-2 block text-sm font-medium">
+            <label className="mb-2 block text-sm font-medium text-[#DCE8D0]">
               Password
             </label>
 
@@ -97,42 +106,48 @@ export default function AgentLogin() {
               placeholder="Enter your password"
               autoComplete="current-password"
               required
-              className="w-full rounded-lg border border-slate-600 bg-[#0d111b] px-4 py-3 outline-none focus:border-purple-400"
+              className="w-full rounded-lg border border-[#687454] bg-[#090D08] px-4 py-3 text-white outline-none placeholder:text-gray-400 focus:border-[#B7E49A] focus:ring-1 focus:ring-[#B7E49A]"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-slate-300">
+          {/* Show Password */}
+          <label className="flex items-center gap-2 text-sm text-[#DCE8D0]">
             <input
               type="checkbox"
               checked={showPassword}
               onChange={(e) => setShowPassword(e.target.checked)}
+              className="accent-[#B7E49A]"
             />
             Show password
           </label>
 
+          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-purple-600 py-3 font-semibold transition hover:bg-purple-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-[#B7E49A] py-3 font-semibold text-black transition hover:bg-[#C9EBAF] disabled:opacity-50"
           >
             {loading ? "Logging in..." : "Access Agent Dashboard"}
           </button>
         </form>
 
+        {/* Error Message */}
         {message && (
           <p className="mt-5 text-center text-sm text-red-400">
             {message}
           </p>
         )}
 
+        {/* Return Link */}
         <div className="mt-7 border-t border-white/10 pt-5 text-center">
           <Link
             href="/customer/login"
-            className="text-sm text-gray-400 transition hover:text-white"
+            className="text-sm text-[#AAB891] transition hover:text-[#B7E49A]"
           >
             Return to customer login
           </Link>
         </div>
+
       </div>
     </main>
   );

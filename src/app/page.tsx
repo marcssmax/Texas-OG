@@ -1,28 +1,29 @@
-// Place at: app/page.tsx (or src/app/page.tsx)
+
 import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#090d18] text-white">
-      <nav className="flex items-center justify-between border-b border-white/10 px-6 py-5">
+<main className="min-h-screen bg-[#343A29] text-white">      <nav className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <h1 className="text-2xl font-bold tracking-tight">
-          Game<span className="text-blue-400">book</span>
+          Texas<span className="text-[#B7E49A]">-OG</span>
         </h1>
-        <span className="text-sm text-gray-400">Customer Support Platform</span>
+        <span className="text-sm text-gray-300">
+          Customer Support Platform
+        </span>
       </nav>
 
       <section className="mx-auto flex min-h-[75vh] max-w-5xl flex-col items-center justify-center px-6 text-center">
-        <div className="mb-5 rounded-full border border-blue-400/30 bg-blue-400/10 px-4 py-2 text-sm text-blue-300">
+        <div className="mb-5 rounded-full border border-[#B7E49A]/40 bg-[#B7E49A]/10 px-4 py-2 text-sm text-[#B7E49A]">
           One platform. Every conversation.
         </div>
 
         <h2 className="max-w-3xl text-5xl font-bold leading-tight md:text-7xl">
           Conversations made
-          <span className="text-blue-400"> simpler.</span>
+          <span className="text-[#B7E49A]"> simpler.</span>
         </h2>
 
-        <p className="mt-6 max-w-xl text-gray-400">
-          Gamebook brings your customers and support agents together
+        <p className="mt-6 max-w-xl text-gray-200">
+          Texas-OG brings your customers and support agents together
           in one secure messaging workspace.
         </p>
 
@@ -47,13 +48,13 @@ export default function Home() {
             <Link
               key={portal.title}
               href={portal.href}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6 text-left transition hover:border-blue-400 hover:bg-white/10"
+              className="rounded-2xl border border-white/15 bg-white/5 p-6 text-left transition hover:border-[#B7E49A] hover:bg-white/10"
             >
               <h3 className="text-xl font-semibold">{portal.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-gray-400">
+              <p className="mt-3 text-sm leading-6 text-gray-200">
                 {portal.description}
               </p>
-              <p className="mt-6 text-sm font-semibold text-blue-400">
+              <p className="mt-6 text-sm font-semibold text-[#B7E49A]">
                 Enter portal →
               </p>
             </Link>
@@ -61,8 +62,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 px-6 py-6 text-center text-sm text-gray-500">
-        © 2026 Gamebook. All rights reserved.
+      <footer className="border-t border-white/10 px-6 py-6 text-center text-sm text-gray-300">
+        © 2026 Texas-OG. All rights reserved.
       </footer>
     </main>
   );

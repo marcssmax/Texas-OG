@@ -15,7 +15,7 @@ export default function ProfileEditor() {
   const supabase = useMemo(() => createClient(), []);
 
   const [settings, setSettings] = useState<ProfileSettings>({
-    display_name: "Luna Wheel",
+    display_name: "Texas OG",
     profile_picture_url: "",
     profile_description: "",
     welcome_message: "",
@@ -37,7 +37,7 @@ export default function ProfileEditor() {
         setMessage(error.message);
       } else if (data) {
         setSettings({
-          display_name: data.display_name || "Luna Wheel",
+          display_name: data.display_name || "Texas OG",
           profile_picture_url: data.profile_picture_url || "",
           profile_description: data.profile_description || "",
           welcome_message: data.welcome_message || "",
@@ -82,7 +82,7 @@ export default function ProfileEditor() {
       .eq("id", 1);
 
     setMessage(
-      error ? error.message : "Luna Wheel profile updated successfully!"
+      error ? error.message : "Texas OG profile updated successfully!"
     );
 
     setSaving(false);
@@ -94,7 +94,7 @@ export default function ProfileEditor() {
 
   return (
     <div className="mt-8 rounded-xl bg-slate-900 p-6">
-      <h2 className="mb-6 text-xl font-semibold">Edit Luna Wheel Profile</h2>
+      <h2 className="mb-6 text-xl font-semibold">Texas OG Profile</h2>
 
       <label className="mb-2 block text-sm text-slate-300">
         Display Name
@@ -103,7 +103,7 @@ export default function ProfileEditor() {
         value={settings.display_name}
         onChange={(e) => updateField("display_name", e.target.value)}
         className="mb-5 w-full rounded-lg bg-slate-800 p-3 text-white"
-        placeholder="Luna Wheel"
+        placeholder="Teaxs OG"
       />
 
       <label className="mb-2 block text-sm text-slate-300">
@@ -119,7 +119,7 @@ export default function ProfileEditor() {
       {settings.profile_picture_url && (
         <img
           src={settings.profile_picture_url}
-          alt="Luna Wheel profile preview"
+          alt="Texas OG profile preview"
           className="mb-5 h-24 w-24 rounded-full object-cover"
         />
       )}
@@ -132,7 +132,7 @@ export default function ProfileEditor() {
         onChange={(e) => updateField("profile_description", e.target.value)}
         rows={4}
         className="mb-5 w-full rounded-lg bg-slate-800 p-3 text-white"
-        placeholder="Describe Luna Wheel..."
+        placeholder="Describe Texas OG..."
       />
 
       <label className="mb-2 block text-sm text-slate-300">

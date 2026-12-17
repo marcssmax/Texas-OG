@@ -16,7 +16,7 @@ export default async function CustomerDashboard() {
     redirect("/customer/login");
   }
 
-  console.log("GAMEBOOK CUSTOMER ACCOUNT DIAGNOSTIC: " + JSON.stringify({
+  console.log(" CUSTOMER ACCOUNT DIAGNOSTIC: " + JSON.stringify({
     username: user.user_metadata?.username ?? null,
     displayName: user.user_metadata?.display_name ?? null,
   }));

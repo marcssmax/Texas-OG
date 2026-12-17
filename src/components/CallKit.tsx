@@ -99,7 +99,7 @@ type Params = {
   role: "customer" | "agent";
   conversationId?: string | null; // customer only: their own conversation
   myName: string;
-  peerLabel?: string; // what the customer sees, e.g. "Luna Wheel"
+  peerLabel?: string; // what the customer sees, e.g. "Texas OG"
 };
 
 export function useCall({
