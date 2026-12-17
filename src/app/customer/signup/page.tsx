@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -408,6 +407,13 @@ export default function CustomerSignup() {
             className={`mt-5 text-center text-sm ${messageClass}`}
           >
             {message}
+          </p>
+        )}
+
+        {/* Spam folder reminder, shown after the code is sent */}
+        {step === "verify" && (
+          <p className="mt-2 text-center text-sm font-medium text-amber-300">
+            Check your spam folder if you don&apos;t see the code.
           </p>
         )}
 
